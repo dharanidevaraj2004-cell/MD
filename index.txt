@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Third Valentine's day  💖</title>
+
+<!-- Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+/* ---------------- BASIC STYLE ---------------- */
+body, html {
+  margin:0; padding:0;
+  font-family: 'Segoe UI', sans-serif;
+  overflow: hidden;
+  background: linear-gradient(to bottom right, #ffdde1, #ee9ca7);
+}
+
+section {
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 20px;
+  color: #fff;
+}
+
+section.active { display: flex; }
+
+/* Buttons */
+button {
+  padding: 15px 30px;
+  font-size: 20px;
+  border:none;
+  border-radius: 30px;
+  cursor:pointer;
+  margin:10px;
+  transition: all 0.3s ease;
+}
+
+button:hover { transform: scale(1.1); }
+
+#yesBtn { background:#ff4d6d; color:#fff; }
+.giftBtn { background:#ff77a9; color:#fff; }
+.quizBtn { background:#ff4d6d; color:#fff; }
+#submitQuiz { background:#ff77a9; color:#fff; }
+
+/* Quiz */
+.question { margin: 20px 0; }
+.question p { font-size:22px; margin-bottom:10px; }
+.question button { margin:5px; }
+
+/* Slideshow images */
+#slideshow img { width:300px; height:300px; border-radius:20px; display:none; object-fit:cover; }
+
+/* Lyrics */
+#lyrics { font-size:22px; line-height:1.8; max-width:700px; }
+
+/* Animations */
+@keyframes heartPulse {
+  0%,100%{ transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.heartPulse { animation: heartPulse 1s infinite; }
+
+</style>
+</head>
+
+<body>
+
+<!-- ---------------- SLIDE 1: INTRO ---------------- -->
+<section class="active" id="intro">
+  <h1>💖 Hey <span style="color:#ff004f;">My Love</span> 💖</h1>
+  <p>I made something special just for you 💌</p>
+  <button id="yesBtn" class="heartPulse">YES 😍</button>
+</section>
+
+<!-- ---------------- SLIDE 2: YES CONFETTI ---------------- -->
+<section id="yesSlide">
+  <h1>🎉 MR.GUNDAA will you be my valentine? 💖</h1>
+</section>
+
+<!-- ---------------- SLIDE 3: SOMETHING FOR YOU ---------------- -->
+<section id="something">
+  <h1>🎁 Something for you 💕</h1>
+  <button class="giftBtn" data-gift="1">Gift 1 🎯</button>
+  <button class="giftBtn" data-gift="2">Gift 2 📸</button>
+  <button class="giftBtn" data-gift="3">Gift 3 🎵</button>
+</section>
+
+<!-- ---------------- SLIDE 4: GIFT 1 QUIZ ---------------- -->
+<section id="gift1">
+  <h1>🎁 Gift 1: Quiz Time! 🎉</h1>
+  <div id="quiz">
+    <div class="question" data-correct="C">
+      <p>1. Who is the boss in our relationship? 😎❤️</p>
+      <button>A. You</button>
+      <button>B. Me</button>
+      <button>C. Always you</button>
+    </div>
+    <div class="question" data-correct="A">
+      <p>2. Who fights a lot? 😅💢</p>
+      <button>A. Always Me</button>
+      <button>B. Me</button>
+      <button>C. No one</button>
+    </div>
+    <div class="question" data-correct="B">
+      <p>3. Where do you want to spend rest of your life? 💕🏡</p>
+      <button>A. In my home</button>
+      <button>B. In your heart</button>
+      <button>C. Sonic pro</button>
+    </div>
+  </div>
+  <button id="submitQuiz">Submit 🎉</button>
+  <p id="quizResult"></p>
+</section>
+
+<!-- ---------------- SLIDE 5: GIFT 2 PHOTO SLIDESHOW ---------------- -->
+<section id="gift2">
+  <h1>🎁 Gift 2: Look at this cutie 📸</h1>
+  <div id="slideshow">
+    <img src="img1.jpg">
+    <img src="img2.jpg">
+    <img src="img3.jpg">
+  </div>
+</section>
+
+<!-- ---------------- SLIDE 6: GIFT 3 SONG + LYRICS ---------------- -->
+<section id="gift3">
+  <h1>🎵 Gift 3: A Song for You 💖</h1>
+  <p id="lyrics"></p>
+  <audio id="music" src="music.mp3"></audio>
+</section>
+
+<!-- ---------------- SLIDE 7: FINAL MESSAGE ---------------- -->
+<section id="final">
+  <h1>💖 These lines remind me of you 💖</h1>
+</section>
+
+<script>
+// ---------------- HELPERS ----------------
+function showSlide(id) {
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function confettiBurst() {
+  confetti({
+    particleCount: 150,
+    spread: 120,
+    origin: { y: 0.6 }
+  });
+}
+
+// ---------------- SLIDE 1 YES BUTTON ----------------
+document.getElementById("yesBtn").addEventListener("click", ()=>{
+  showSlide("yesSlide");
+  confettiBurst();
+  setTimeout(()=> showSlide("something"), 2000);
+});
+
+// ---------------- SLIDE 3 GIFTS ----------------
+document.querySelectorAll(".giftBtn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const gift = btn.dataset.gift;
+    if(gift=="1") showSlide("gift1");
+    else if(gift=="2") { showSlide("gift2"); startSlideshow(); }
+    else if(gift=="3") showSlide("gift3"); startLyrics();
+  });
+});
+
+// ---------------- SLIDE 4 QUIZ ----------------
+const submitQuiz = document.getElementById("submitQuiz");
+submitQuiz.addEventListener("click", ()=>{
+  const questions = document.querySelectorAll("#quiz .question");
+  let score = 0;
+  questions.forEach(q=>{
+    const correct = q.dataset.correct;
+    const buttons = q.querySelectorAll("button");
+    buttons.forEach((b,i)=>{
+      if((b.textContent[0])==correct) score++;
+    });
+  });
+  confettiBurst();
+  document.getElementById("quizResult").innerText = `You scored ${score}/3! 💖`;
+  setTimeout(()=> showSlide("something"), 3000);
+});
+
+// ---------------- SLIDE 5 PHOTO SLIDESHOW ----------------
+let slides, slideIndex=0;
+function startSlideshow(){
+  slides = document.querySelectorAll("#slideshow img");
+  slides.forEach(s=>s.style.display="none");
+  slideIndex=0;
+  slides[0].style.display="block";
+  setInterval(()=>{
+    slides.forEach(s=>s.style.display="none");
+    slideIndex = (slideIndex+1)%slides.length;
+    slides[slideIndex].style.display="block";
+  }, 2500);
+}
+
+// ---------------- SLIDE 6 LYRICS + MUSIC ----------------
+const lyricsArray = [
+"Un pondra ilainganai",
+"Manam erkamal marupadhae pizhai",
+"Kanden un alaadhi thooimaiyai",
+"En kanpaarthu pesum peraanmaiyai",
+"Poongaatrae nee veesaathae",
+"Ooooooo..",
+"Poongaatrae nee veesaathae",
+"Naan dhaan ingae visiri",
+"Ruth thu thu ruth thu ru ruuuu",
+"Ruth thu thu ruth thu ru ruuuu",
+"Ruth thu thu ruth thu ru ruuuu",
+"Ruth thu thu ruth thu ru ruuuu"
+];
+
+const lyricsP = document.getElementById("lyrics");
+const music = document.getElementById("music");
+
+function startLyrics(){
+  showSlide("gift3");
+  music.play();
+  let i=0;
+  const interval = setInterval(()=>{
+    lyricsP.textContent = lyricsArray[i];
+    i++;
+    if(i>=lyricsArray.length) { clearInterval(interval); setTimeout(()=>showSlide("final"), 3000); confettiBurst(); }
+  }, 2500);
+}
+
+</script>
+</body>
+</html>
